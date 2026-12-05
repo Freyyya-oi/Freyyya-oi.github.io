@@ -117,15 +117,15 @@ const someTool: AgentTool = {
 > 不同来源的工具在进入核心引擎（`agent-loop.ts`）前，都会走“统一封装”流程：
 > 
 
-1. **内置工具（如 ****`read_file`****、****`bash`****）**：
+1. **内置工具（如 `read_file`、`bash`）**：
 
     - 开发者在 `packages/coding-agent` 里直接按照 `AgentTool` 的格式把对象写死，它的 `execute` 函数指针直接指向本地读写文件或执行终端命令的函数。
 
-2. **MCP 外接工具（如 ****`github__search`****）**：
+2. **MCP 外接工具（如 `github__search`）**：
 
     - 外部 MCP Server 原本并不认识 Pi 的 `AgentTool` 格式。
 
-    - 当 `packages/mcp` 握手拉取到外部工具清单后，会在内存里**动态 ****`new`**** 一个标准的 ****`AgentTool`**** 对象**——把外部的描述填进 `name` 和 `description`，然后把它的 `execute` 函数指针指向一段“网络转发代理代码”（一旦被调用，就自动把参数打包发给外部 MCP Server，拿到结果再按 `{ content, details }` 格式吐出来）。
+    - 当 `packages/mcp` 握手拉取到外部工具清单后，会在内存里**动态 `new` 一个标准的 `AgentTool` 对象**——把外部的描述填进 `name` 和 `description`，然后把它的 `execute` 函数指针指向一段“网络转发代理代码”（一旦被调用，就自动把参数打包发给外部 MCP Server，拿到结果再按 `{ content, details }` 格式吐出来）。
 
 **MCP**
 
@@ -145,11 +145,11 @@ const someTool: AgentTool = {
 
 无论底层使用哪家模型厂商，引擎与大模型之间的每一次交互都遵循一套最小化的 JSON 规范（Pi指定的）：
 
-- **本地引擎给模型发送请求体时（****`Request Body`****）—— 引擎至少传给模型的 3 样东西**：
+- **本地引擎给模型发送请求体时（`Request Body`）—— 引擎至少传给模型的 3 样东西**：
 
     1. `model`：指定调用的模型类型（如 `"claude-3-7-sonnet"`）。
 
-    2. `tools`：**独立于 ****`messages`**** 之外的顶级字段**，存放结构化 JSON Schema 工具声明清单（包含 `name`、`description`、`parameters`）。
+    2. `tools`：**独立于 `messages` 之外的顶级字段**，存放结构化 JSON Schema 工具声明清单（包含 `name`、`description`、`parameters`）。
 
     3. `messages`：按时间顺序排列的对话账本（`system`、`user`、`assistant`、`toolResult`）。
 
@@ -176,7 +176,7 @@ const someTool: AgentTool = {
 }
 ```
 
-- **本地引擎接收大模型的响应（****`Response Body`****）—— 引擎至少接收的 3 样东西**：
+- **本地引擎接收大模型的响应（`Response Body`）—— 引擎至少接收的 3 样东西**：
 
     1. `stopReason`（停止原因 / 控制权交接信号灯）：`"tool_use"`（交权调工具）、`"stop"`（自然说完）、`"length"`（字数超限被腰斩）。
 
@@ -203,10 +203,10 @@ const someTool: AgentTool = {
 
 |交互阶段|Pi 内部统一标准 \(`pi-ai`\)|翻译给 OpenAI 协议|翻译给 Anthropic \(Claude\) 协议|
 |---|---|---|---|
-|**1\. 请求：工具声明 \(**`tools`\)|**Pi引擎发送的****结构**（参数字段叫 `parameters`）：<br>```JSON<br>{<br>"name": "read_file", <br>"description": "读取文件", <br>"parameters":<br>     { "type": "object", <br>     "properties": <br>         { "path": <br>             { "type": "string" <br>             }<br>          }   <br>      }<br>}<br>```|**套壳结构**（必须包一层 `type` 和 `function`，参数叫 `parameters`）：<br>```JSON<br>{<br>  "type": "function",<br>  "function": {<br>    "name": "read_file",<br>    "description": "读取文件",<br>    "parameters": {<br>      "type": "object",<br>      "properties": {<br>        "path": {<br>          "type": "string"<br>        }<br>      }<br>    }<br>  }<br>}<br>```<br>|**平铺结构**（去掉外层套壳，所有键平铺在第一级，参数字段必须改叫 `input_schema`）： <br>```JSON<br>{<br>  "name": "read_file",<br>  "description": "读取文件",<br>  "input_schema": {<br>    "type": "object",<br>    "properties": {<br>      "path": {<br>        "type": "string"<br>      }<br>    }<br>  }<br>}<br>```<br><br>|
-|**2\. 响应：停机信号 \(**`stopReason`\)|**定义为**： <br>• 调工具：`"stopReason": ``"tool_use"` <br>• 正常说完：`"stopReason": ``"stop"` <br>• 长度截断：`"stopReason": ``"length"`<br>|**原生字段叫 ****`finish_reason`**： <br>• 调工具：`"finish_reason": ``"tool_calls"`<br>• 正常说完：`"finish_reason": ``"stop"` <br>• 长度截断：`"finish_reason": ``"length"`|**原生字段叫 ****`stop_reason`**：<br>• 调工具：`"stop_reason": ``"tool_use"`<br>• 正常说完：`"stop_reason": ``"end_turn"` <br>• 长度截断：`"stop_reason": ``"max_tokens"`|
-|**3\. 下轮请求：结果回填 \(**`toolResult`\)<br>|**独立消息角色 ****`toolResult`**（用 `toolCallId` 关联）： <br>```JSON<br>{<br>  "role": "toolResult",<br>  "toolCallId": "call_01",<br>  "content": [<br>    {<br>      "type": "text",<br>      "text": "执行结果"<br>    }<br>  ],<br>  "isError": false<br>}<br>```|**独立消息角色 ****`tool`**（关联键名下划线风格 `tool_call_id`）： <br>```JSON<br>{<br>  "role": "tool",<br>  "tool_call_id": "call_01",<br>  "content": "执行结果"<br>}<br>```<br>|**无独立角色，必须伪装成 ****`user`**** 消息**（作为 `tool_result` 内容块塞进 `user` 数组）： <br>```JSON<br>{<br>  "role": "user",<br>  "content": [<br>    {<br>      "type": "tool_result",<br>      "tool_use_id": "call_01",<br>      "content": "执行结果",<br>      "is_error": false<br>    }<br>  ]<br>}<br>```<br>|
-|**4\. 响应：缓存命中统计 \(`usage`**\)<br>|**统一平铺计费字段**： <br>```JSON<br>{<br>  "cacheRead": 1200,<br>  "cacheWrite": 300<br>}<br>```|**嵌套在 ****`prompt_tokens_details`**** 对象内**： <br>```JSON<br>{<br>  "prompt_tokens_details": {<br>    "cached_tokens": 1200<br>  }<br>}<br>```|**平铺但使用独立长命名字段**：<br>```JSON<br>{<br>  "cache_read_input_tokens": 1200,<br>  "cache_creation_input_tokens": 300<br>}<br>```|
+|**1\. 请求：工具声明 \(**`tools`\)|**Pi引擎发送的结构**（参数字段叫 `parameters`）：<br>```JSON<br>{<br>"name": "read_file", <br>"description": "读取文件", <br>"parameters":<br>     { "type": "object", <br>     "properties": <br>         { "path": <br>             { "type": "string" <br>             }<br>          }   <br>      }<br>}<br>```|**套壳结构**（必须包一层 `type` 和 `function`，参数叫 `parameters`）：<br>```JSON<br>{<br>  "type": "function",<br>  "function": {<br>    "name": "read_file",<br>    "description": "读取文件",<br>    "parameters": {<br>      "type": "object",<br>      "properties": {<br>        "path": {<br>          "type": "string"<br>        }<br>      }<br>    }<br>  }<br>}<br>```<br>|**平铺结构**（去掉外层套壳，所有键平铺在第一级，参数字段必须改叫 `input_schema`）： <br>```JSON<br>{<br>  "name": "read_file",<br>  "description": "读取文件",<br>  "input_schema": {<br>    "type": "object",<br>    "properties": {<br>      "path": {<br>        "type": "string"<br>      }<br>    }<br>  }<br>}<br>```<br><br>|
+|**2\. 响应：停机信号 \(**`stopReason`\)|**定义为**： <br>• 调工具：`"stopReason": ``"tool_use"` <br>• 正常说完：`"stopReason": ``"stop"` <br>• 长度截断：`"stopReason": ``"length"`<br>|**原生字段叫 `finish_reason`**： <br>• 调工具：`"finish_reason": ``"tool_calls"`<br>• 正常说完：`"finish_reason": ``"stop"` <br>• 长度截断：`"finish_reason": ``"length"`|**原生字段叫 `stop_reason`**：<br>• 调工具：`"stop_reason": ``"tool_use"`<br>• 正常说完：`"stop_reason": ``"end_turn"` <br>• 长度截断：`"stop_reason": ``"max_tokens"`|
+|**3\. 下轮请求：结果回填 \(**`toolResult`\)<br>|**独立消息角色 `toolResult`**（用 `toolCallId` 关联）： <br>```JSON<br>{<br>  "role": "toolResult",<br>  "toolCallId": "call_01",<br>  "content": [<br>    {<br>      "type": "text",<br>      "text": "执行结果"<br>    }<br>  ],<br>  "isError": false<br>}<br>```|**独立消息角色 `tool`**（关联键名下划线风格 `tool_call_id`）： <br>```JSON<br>{<br>  "role": "tool",<br>  "tool_call_id": "call_01",<br>  "content": "执行结果"<br>}<br>```<br>|**无独立角色，必须伪装成 `user` 消息**（作为 `tool_result` 内容块塞进 `user` 数组）： <br>```JSON<br>{<br>  "role": "user",<br>  "content": [<br>    {<br>      "type": "tool_result",<br>      "tool_use_id": "call_01",<br>      "content": "执行结果",<br>      "is_error": false<br>    }<br>  ]<br>}<br>```<br>|
+|**4\. 响应：缓存命中统计 \(`usage`**\)<br>|**统一平铺计费字段**： <br>```JSON<br>{<br>  "cacheRead": 1200,<br>  "cacheWrite": 300<br>}<br>```|**嵌套在 `prompt_tokens_details` 对象内**： <br>```JSON<br>{<br>  "prompt_tokens_details": {<br>    "cached_tokens": 1200<br>  }<br>}<br>```|**平铺但使用独立长命名字段**：<br>```JSON<br>{<br>  "cache_read_input_tokens": 1200,<br>  "cache_creation_input_tokens": 300<br>}<br>```|
 
 
 

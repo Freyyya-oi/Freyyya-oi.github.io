@@ -370,7 +370,7 @@ app = builder.compile(checkpointer=MemorySaver())/
 
 - **`thread_id`**（会话线程号）：每一次独立的业务流程都有一个唯一的存档编号（例如 `session_001`）
 - **`checkpoint_id`**：图每走完一个Node，Checkpointer 就会自动拍一张快照并生成一个新的 `checkpoint_id` 存进数据库。这不仅能实现从**最新断点**恢复，还能让用户随时指定历史上的某一个 `checkpoint_id` 回到过去修改参数后分叉重跑。
-- **`next: ["publish"]`**（下一站指针）**：记录了进程挂起或崩溃前，**正准备执行但还没执行的那一个节点名称**。当数小时后人类审批通过、或者服务器重启恢复时，引擎从数据库捞出这条记录，直接顺着 `next` 指针原地唤醒 `publish_node` 继续往下跑，而不会从头把 `writer` 和 `reviewer` 再跑一遍。
+- **`next: ["publish"]`**（下一站指针）：记录了进程挂起或崩溃前，**正准备执行但还没执行的那一个节点名称**。当数小时后人类审批通过、或者服务器重启恢复时，引擎从数据库捞出这条记录，直接顺着 `next` 指针原地唤醒 `publish_node` 继续往下跑，而不会从头把 `writer` 和 `reviewer` 再跑一遍。
 
 代码示意：
 
@@ -438,7 +438,7 @@ app = builder.compile(checkpointer=MemorySaver())/
 
 #### Node内部有什么
 
-> 把一个 Node 看作一个普通的函数黑盒，它只做三件事：接收全局 `State` $\rightarrow$ 顺序执行里面的代码 $\rightarrow$ 返回增量字典。
+> 把一个 Node 看作一个普通的函数黑盒，它只做三件事：接收全局 `State` → 顺序执行里面的代码 → 返回增量字典。
 > 
 
 根据代码里实际执行的内容，Node 内部有 3 种运行形态：
@@ -447,7 +447,7 @@ app = builder.compile(checkpointer=MemorySaver())/
 
 - **单次 LLM 调用 Node（1 次请求 \+ 1 次响应，无内部循环）**：读取 `State` 里的上下文发 1 次 API 请求给大模型，拿到回复后立刻退出。哪怕模型回复的是“我要调用某个工具（`tool_calls`）”，这个 Node 也不会在内部自己跑工具，而是把这条指令吐出去交给外部的路由边决定下一步。
 
-- **子图 Node（Subgraph —— 内部嵌套一套小型“引擎 \+ LLM”闭环）**：当某个环节属于专职岗位的内部多轮试错时（例如写手在出初稿前需要自己内部循环搜索 3 次资料并整理），可以把另一张完整的状态图（或封装好的小 Agent）当作一个大 Node 塞进主图。它内部自己跑完多轮“思考 $\leftrightarrow$ 调工具”小循环后，再一次性把最终成果交回主图，从而将中间杂乱的试错过程与主流程物理隔离。
+- **子图 Node（Subgraph —— 内部嵌套一套小型“引擎 \+ LLM”闭环）**：当某个环节属于专职岗位的内部多轮试错时（例如写手在出初稿前需要自己内部循环搜索 3 次资料并整理），可以把另一张完整的状态图（或封装好的小 Agent）当作一个大 Node 塞进主图。它内部自己跑完多轮“思考 ↔ 调工具”小循环后，再一次性把最终成果交回主图，从而将中间杂乱的试错过程与主流程物理隔离。
 
 ***在每个Node中，根据当前node所处的环节，可以在函数中自行设计调用哪个厂商的模型***
 
@@ -476,7 +476,7 @@ app = builder.compile(checkpointer=MemorySaver())/
 
 - **作用**：在节点出口处挂载一个独立的**路由判断函数（Router）**。该函数会读取刚刚更新好的最新 `State`，根据业务字段的值决定下一步跳转的目标节点名称。
 
-- **实例（第一部分代码中的 **`route_after_review`）：
+- **实例（第一部分代码中的 `route_after_review`）**：
 
 ```Python
 def route_after_review(state: WorkflowState):
@@ -501,15 +501,15 @@ def route_after_review(state: WorkflowState):
 
 最小闭环为：
 
-- **模型（****`agent_node`****）**：在推理节点内部通过 `llm.bind_tools(tools)` 挂载工具清单。模型推理后，若决定调工具，会返回包含 `tool_calls` 字段的 `Message` 并退出当前节点。
+- **模型（`agent_node`）**：在推理节点内部通过 `llm.bind_tools(tools)` 挂载工具清单。模型推理后，若决定调工具，会返回包含 `tool_calls` 字段的 `Message` 并退出当前节点。
 
-- **条件路由分流（****`Conditional Edge`****）**：在 `agent_node` 出口挂载路由函数（官方内置了现成的 `tools_condition`）。检查最后一条消息是否包含 `tool_calls`：
+- **条件路由分流（`Conditional Edge`）**：在 `agent_node` 出口挂载路由函数（官方内置了现成的 `tools_condition`）。检查最后一条消息是否包含 `tool_calls`：
 
-    - 有 `tool_calls` $\rightarrow$ 路由转向工具执行节点（`"tools"`）；
+    - 有 `tool_calls` → 路由转向工具执行节点（`"tools"`）；
 
-    - 无 `tool_calls` $\rightarrow$ 说明模型已总结出最终答案，路由转向 `END`。
+    - 无 `tool_calls` → 说明模型已总结出最终答案，路由转向 `END`。
 
-- **工具执行与回环（****`ToolNode`**** \+ ****`Normal Edge`****）**：使用 LangGraph 预置的 `ToolNode(tools)` 自动解析并并行/串行执行工具（无需手写 `for` 循环遍历），将结果包装为 `ToolMessage` 追加进 `State["messages"]`；随后通过一条普通边 `add_edge("tools", "agent")` 指回上游，让模型带着工具结果继续下一轮思考。
+- **工具执行与回环（`ToolNode` \+ `Normal Edge`）**：使用 LangGraph 预置的 `ToolNode(tools)` 自动解析并并行/串行执行工具（无需手写 `for` 循环遍历），将结果包装为 `ToolMessage` 追加进 `State["messages"]`；随后通过一条普通边 `add_edge("tools", "agent")` 指回上游，让模型带着工具结果继续下一轮思考。
 
 ![Tool calling示意](/images/LangGraph_Tool_calling.png)
 
@@ -526,7 +526,7 @@ def route_after_review(state: WorkflowState):
 > 结合前面的state
 > 
 
-#### **短期工作记忆（****`State`**** \+ ****`Checkpointer`****）**
+#### **短期工作记忆（`State` \+ `Checkpointer`）**
 
 - `State` 负责维护图在运行期间的内存态数据；`Checkpointer`是挂载在编译时的检查点引擎会在每走完一个节点后，自动将当前完整 `State` 连同外层元数据（`thread_id`、`checkpoint_id`、`next` 指针）拍快照存盘（详细过程见2\.1）。
 
@@ -536,7 +536,7 @@ def route_after_review(state: WorkflowState):
 
     - 当用户新开一个独立对话（传入新的 `thread_id`）时，这块记忆会按照`thread_id`隔离，与旧会话互不干扰。
 
-#### **跨会话长期记忆（****`BaseStore`**** / ****`Store`****）**
+#### **跨会话长期记忆（`BaseStore` / `Store`）**
 
 - 独立于 `State` 之外的全局持久化键值/向量存储库，按 `(user_id, namespace)` 组织。
 
@@ -557,9 +557,9 @@ def route_after_review(state: WorkflowState):
 
 #### 底层运行机制
 
-1. **触发挂起（****`interrupt`****）**：当流程走到高危节点（如 `publish_node`）执行 `human_decision = interrupt("是否确认发布？")` 时，引擎立即将当前完整 `State` 快照写入 `Checkpointer`（记录 `next: ["publish"]`），随后**直接终止并释放当前 Python 进程资源**，把提示信息抛给前端界面。
+1. **触发挂起（`interrupt`）**：当流程走到高危节点（如 `publish_node`）执行 `human_decision = interrupt("是否确认发布？")` 时，引擎立即将当前完整 `State` 快照写入 `Checkpointer`（记录 `next: ["publish"]`），随后**直接终止并释放当前 Python 进程资源**，把提示信息抛给前端界面。
 
-2. **传入决策恢复（****`Command(resume=...)`****）**：哪怕数小时后人类管理员才在前端点击“同意”，外部接口只需携带原 `thread_id` 调用 `app.invoke(Command(resume="yes"), config)`。引擎从数据库捞出快照、唤醒 `publish_node`，并将 `"yes"` 作为 `interrupt()` 的返回值就可以继续往下执行。
+2. **传入决策恢复（`Command(resume=...)`）**：哪怕数小时后人类管理员才在前端点击“同意”，外部接口只需携带原 `thread_id` 调用 `app.invoke(Command(resume="yes"), config)`。引擎从数据库捞出快照、唤醒 `publish_node`，并将 `"yes"` 作为 `interrupt()` 的返回值就可以继续往下执行。
 
 #### 人类介入的三种常见形态
 
@@ -582,14 +582,14 @@ def route_after_review(state: WorkflowState):
 
 1. **纯自主 ReAct（如 Pi）**：在任务触发后，下一步调用哪个工具、调用几次、何时停止，完全依赖大模型在训练阶段习得的 Tool Calling 概率预测（通过输出工具调用特殊控制符或结束符决定）；底层引擎（`while` 循环）不干预路由决策，仅负责截获模型输出的工具指令、在本地执行对应函数，并将结果回填至上下文后继续发起下一轮推理。
 
-2. **半自主 ReAct（基于 LangGraph 编排）**：可以理解为由“**工作流** \+ ** LLM **”组合的受控状态机，Node和edge负责道路设计，LLM在他们设计的路上自主驾驶
+2. **半自主 ReAct（基于 LangGraph 编排）**：可以理解为由“**工作流** \+  **LLM** ”组合的受控状态机，Node和edge负责道路设计，LLM在他们设计的路上自主驾驶
 
     > 宏观流程受控，微观推理自主\(基于LangGraph的loop实现是可以受控的（自主程度取决于怎么设计）\)
     > 
     
-    - **工作流（Graph 的 ****`Node`**** 与 ****`Edge`**** 拓扑）**：规定宏观流程的流转路径与业务边界。包括强制的前置执行顺序、条件分支、打回重写的循环次数上限，以及高危操作前的 `interrupt()` 人工审批断点。
+    - **工作流（Graph 的 `Node` 与 `Edge` 拓扑）**：规定宏观流程的流转路径与业务边界。包括强制的前置执行顺序、条件分支、打回重写的循环次数上限，以及高危操作前的 `interrupt()` 人工审批断点。
     
-    - **LLM（推理 ****`Node`**** 内部调用的大模型）**：在工作流划定的单个`Node`内部，负责非确定性的语义理解、内容生成、综合判断，以及局部自主决策需要调用哪些工具来获取信息。
+    - **LLM（推理 `Node` 内部调用的大模型）**：在工作流划定的单个`Node`内部，负责非确定性的语义理解、内容生成、综合判断，以及局部自主决策需要调用哪些工具来获取信息。
     
 3. **在复杂企业业务中纯自主 ReAct的风险**：
 
@@ -613,7 +613,7 @@ def route_after_review(state: WorkflowState):
 
 1. **强制前置排查（纯工作流 —— 零自主）**：
 
-    - 收到退款请求后，图引擎不让模型自由选工具，而是用**普通边**强制串行执行：`节点 A（查订单数据库）` $\rightarrow$ `节点 B（查退款政策库）`。这两步是写死的铁律，模型绝对无法跳过。
+    - 收到退款请求后，图引擎不让模型自由选工具，而是用**普通边**强制串行执行：`节点 A（查订单数据库）` → `节点 B（查退款政策库）`。这两步是写死的铁律，模型绝对无法跳过。
 
 2. **局部智能分析（纯 AI 推理 —— 受控自主）**：
 
@@ -623,9 +623,9 @@ def route_after_review(state: WorkflowState):
 
     - `节点 C` 算完后，外层**条件边**接管路由：
 
-        - 若退款金额 $\le 50$ 元 $\rightarrow$ 自动路由至 `节点 D（自动打款）` 极速闭环；
+        - 若退款金额 $\le 50$ 元 → 自动路由至 `节点 D（自动打款）` 极速闭环；
 
-        - 若退款金额 $> 50$ 元 $\rightarrow$ 强制路由至 `节点 E（人工审批卡点）`，触发 `interrupt()` 存盘挂起。
+        - 若退款金额 $> 50$ 元 → 强制路由至 `节点 E（人工审批卡点）`，触发 `interrupt()` 存盘挂起。
 
     - 人类主管在后台看到完整的订单、政策与 AI 分析报告后，可直接点“批准”，或把金额从 `500` 改为 `300` 后放行，甚至输入“需补充物流凭证”打回给上游重算。
 
