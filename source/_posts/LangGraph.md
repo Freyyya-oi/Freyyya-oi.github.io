@@ -22,7 +22,7 @@ tags:
 
 ```markdown
 以下面这个例子举例：
-**用户指令："请帮我生成并发布一份项目方案。"**
+用户指令："请帮我生成并发布一份项目方案。"
 可用工具：
 1. `write_draft`（撰写方案）：生成初版方案，或根据质检意见重写方案。
 2. `review_draft`（质检评估）：评估当前方案是否达标（模拟第一版细节不足返回 `rejected` 打回重写，第二版通过返回 `approved`）。
@@ -464,9 +464,9 @@ app = builder.compile(checkpointer=MemorySaver())/
 
 - **实例（第一部分代码）**：
 - `builder.add_edge(START, "writer")`：任务启动后，第一步无条件进入撰写节点。
-    
+  
 - `builder.add_edge("writer", "reviewer")`：只要初稿写完，100% 必须送去质检节点，大模型绝对没有机会跳过质检直接发布。
-    
+  
 - `builder.add_edge("publish", END)`：发布动作完成后，流程直接结束。
 
 **条件边（**`conditional_edges`）
