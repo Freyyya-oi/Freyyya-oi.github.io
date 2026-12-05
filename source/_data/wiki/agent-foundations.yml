@@ -1,0 +1,16 @@
+name: Agent 基础
+headline: 理解 Agent 如何工作
+tagline: 从 ReAct 循环到工具调用与流程编排
+description: 由现有文章组成的阅读路径，依次理解运行循环、工具调用和 LangGraph。
+tags:
+  - Agent
+  - 入门
+route:
+  path: /wiki/agent-foundations/
+navigation:
+  tree:
+    阅读路径:
+      - index
+      - loop
+      - tools
+      - orchestration

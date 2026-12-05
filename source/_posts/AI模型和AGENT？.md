@@ -1,3 +1,13 @@
+---
+title: AI 模型和 Agent？
+date: 2026-12-05
+description: 从 ReAct 循环出发，梳理语言模型、运行引擎与工具执行之间的控制权交接。
+categories: Agent 基础
+tags:
+  - ReAct
+  - Agent Loop
+---
+
 # ReAct模式\+Agent\_loop
 
 > **预备知识**：

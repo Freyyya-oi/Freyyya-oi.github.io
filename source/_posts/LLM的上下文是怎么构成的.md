@@ -1,3 +1,13 @@
+---
+title: LLM 的上下文是怎么构成的？
+date: 2026-12-05
+description: 沿着多轮 Agent 循环，拆解系统指令、工具声明、消息和工具结果如何进入模型上下文。
+categories: 上下文工程
+tags:
+  - 上下文
+  - Agent Loop
+---
+
 # LLM的上下文是怎么构成的？
 
 # 模型上下文构成

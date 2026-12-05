@@ -1,3 +1,13 @@
+---
+title: Tool Calling
+date: 2026-12-05
+description: 以 Pi Agent 为例，整理工具的类型、调用对象和请求响应过程。
+categories: Agent 基础
+tags:
+  - Tool Calling
+  - Pi Agent
+---
+
 # Tool Calling
 
 > 大语言模型本质上是无状态的文本预测器，无法直接操作文件、查询数据库或调用业务 API。

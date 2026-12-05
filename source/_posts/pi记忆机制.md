@@ -1,3 +1,13 @@
+---
+title: Pi 记忆机制
+date: 2026-12-05
+description: 梳理 Pi Agent 的内存工作记忆、持久化记忆与交互中的信息流转。
+categories: 上下文工程
+tags:
+  - Pi Agent
+  - 记忆
+---
+
 # pi记忆机制
 
 # Pi Agent 的记忆架构**（短时记忆\+长期记忆）**

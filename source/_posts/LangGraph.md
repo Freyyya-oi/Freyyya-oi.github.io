@@ -1,3 +1,13 @@
+---
+title: LangGraph
+date: 2026-12-05
+description: 对照 Pi Agent 与 LangGraph，理解状态、节点、边和人类介入如何组织 Agent 流程。
+categories: Agent 编排
+tags:
+  - LangGraph
+  - ReAct
+---
+
 # LangGraph
 
 
