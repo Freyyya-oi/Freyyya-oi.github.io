@@ -44,9 +44,3 @@ article:
 
 appearance:
   preset: glass
-
-inject:
-  head_end: |
-    <style>
-      .listing-nav nav.wiki > a:first-child { display: none; }
-    </style>
