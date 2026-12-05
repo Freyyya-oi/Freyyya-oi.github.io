@@ -3,8 +3,7 @@ headline: 看清 Agent 的信息流
 tagline: 上下文构成、过载与记忆
 description: 从请求体与消息历史开始，接着阅读上下文过载问题和 Pi Agent 的记忆机制。
 tags:
-  - 上下文
-  - 记忆
+  - Agent进阶
 route:
   path: /wiki/context-memory/
 navigation:
