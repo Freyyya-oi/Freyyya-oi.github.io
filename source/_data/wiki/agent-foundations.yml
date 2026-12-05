@@ -1,7 +1,7 @@
-name: Agent 基础
+name: Agent 入门
 headline: 理解 Agent 如何工作
-tagline: 从 ReAct 循环到工具调用与流程编排
-description: 由现有文章组成的阅读路径，依次理解运行循环、工具调用和 LangGraph。
+tagline: 运行循环、工具调用、上下文与记忆
+description: 从 Agent Loop 和工具调用入手，继续理解上下文构成、过载和记忆机制。
 tags:
   - Agent入门
 route:
@@ -12,4 +12,6 @@ navigation:
       - index
       - loop
       - tools
-      - orchestration
+      - context
+      - rot
+      - memory

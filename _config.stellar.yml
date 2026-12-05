@@ -24,8 +24,8 @@ footer:
   sitemap:
     - title: 开始阅读
       items:
-        - '[Agent 基础](/wiki/agent-foundations/)'
-        - '[上下文与记忆](/wiki/context-memory/)'
+        - '[Agent 入门](/wiki/agent-foundations/)'
+        - '[Agent 进阶](/wiki/context-memory/)'
     - title: 查找文章
       items:
         - '[近期发布](/)'

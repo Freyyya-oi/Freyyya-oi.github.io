@@ -1,7 +1,7 @@
-name: 上下文与记忆
-headline: 看清 Agent 的信息流
-tagline: 上下文构成、过载与记忆
-description: 从请求体与消息历史开始，接着阅读上下文过载问题和 Pi Agent 的记忆机制。
+name: Agent 进阶
+headline: 理解 LangGraph 流程编排
+tagline: 状态、节点、边与人类介入
+description: 通过 LangGraph 理解复杂任务的流程编排。
 tags:
   - Agent进阶
 route:
@@ -10,6 +10,4 @@ navigation:
   tree:
     阅读路径:
       - index
-      - context
-      - rot
-      - memory
+      - orchestration

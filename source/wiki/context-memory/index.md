@@ -1,16 +1,14 @@
 ---
-title: 上下文与记忆导读
-description: 按上下文构成、过载与记忆机制的顺序阅读现有文章。
+title: Agent 进阶导读
+description: 通过 LangGraph 理解流程编排。
 collection:
   profile: wiki
   id: context-memory
 permalink: wiki/context-memory/
 ---
 
-Agent 每一轮都要决定把哪些信息送回模型。这条路径先建立“上下文里有什么”的认识，再看内容不断增长时的问题，最后理解记忆如何留存和回访。
+掌握运行循环、工具调用、上下文与记忆后，再看 LangGraph 如何组织多步任务中的状态、节点、边和人类介入。
 
-1. [上下文构成](context/)：识别请求里的工具声明和消息历史。
-2. [上下文过载](rot/)：观察信息量增长后需要控制的环节。
-3. [Pi 记忆机制](memory/)：区分当前会话与持久化信息。
+1. [流程编排](orchestration/)：比较循环式 Agent 与显式状态图。
 
-还没建立 Agent 运行过程的整体印象，可以先读[Agent 基础](../agent-foundations/)。
+如果尚未熟悉 Agent 的运行过程，先读[Agent 入门](../agent-foundations/)。

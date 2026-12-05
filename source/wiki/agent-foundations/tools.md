@@ -11,4 +11,4 @@ permalink: wiki/agent-foundations/tools/
 
 **原文：**[Tool Calling](/2026/12/05/Tool%20Calling%20/)
 
-读完后转到[流程编排](../orchestration/)，看多步调用如何组织。
+读完后转到[上下文构成](../context/)，了解每轮送给模型的信息。

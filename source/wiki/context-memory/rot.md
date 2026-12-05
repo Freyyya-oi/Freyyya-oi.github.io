@@ -3,8 +3,8 @@ title: 上下文过载
 description: 从长对话、工具声明与输出观察上下文问题。
 collection:
   profile: wiki
-  id: context-memory
-permalink: wiki/context-memory/rot/
+  id: agent-foundations
+permalink: wiki/agent-foundations/rot/
 ---
 
 当工具说明、历史消息和长输出不断累积时，先看哪些信息仍服务于当前任务，再检查在哪一步能缩小输入或整理历史。原文梳理了多个可能的过载环节及相应思路。
